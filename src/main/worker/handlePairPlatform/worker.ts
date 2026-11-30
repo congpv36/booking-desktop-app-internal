@@ -12,6 +12,8 @@ import { GAME_TYPES } from '@shared/common/constants'
 import { SportBookSettingType } from '@shared/common/types'
 import { DataCrawlType } from '@shared/common/types'
 
+import { isSkipByGameCommission } from '../lib/checkGameCommission'
+
 import { calculateProfit } from '@/worker/lib/calculateProfit'
 import { checkOddsSetting } from '@/worker/lib/checkOddsSetting'
 import { clearTablesForGameType } from '@/worker/lib/clearTablesForGameType'
@@ -184,6 +186,20 @@ async function handleCombinationPlatform(
     //[Setting] - Check General Setting (1st Half - 2nd Half)
     if (!isCheckNumberHalf(dataCrawlPlatform1, settingInfo)) continue
 
+    if (
+      isSkipByGameCommission(
+        dataCrawlPlatform1.home_over,
+        dataCrawlPlatform1.away_under,
+        settingInfo
+      ) ||
+      isSkipByGameCommission(
+        dataCrawlPlatform2.home_over,
+        dataCrawlPlatform2.away_under,
+        settingInfo
+      )
+    )
+      continue
+
     // DB-backed checks last: only run for rows that actually have a pair
     if (!isValidData(dataCrawlPlatform1) || !isValidData(dataCrawlPlatform2)) continue
 
@@ -222,7 +238,7 @@ async function handleCombinationPlatform(
       if (profitResult.status !== 'OK') continue
 
       //[Setting] - Check Odds Setting
-      const checkOdds = checkOddsSetting(odd1, odd2, profitResult.profit)
+      const checkOdds = checkOddsSetting(odd1, odd2)
       if (checkOdds.ErrorCode == 1) continue
 
       const score =
