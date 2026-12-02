@@ -10,10 +10,6 @@ const FooterLeagueFilter = () => {
   const { t } = useTranslation(['main', 'layout'])
   if (!context) return null
 
-  const { filterType } = context.filterType
-  const { betTypeConfig } = context.betType
-  const isAllowBetTypeEmpty = !Object.values(betTypeConfig.Allow).some(Boolean)
-
   const { setEnableEditLeagueFilter } = context.editLeagueFilter
 
   const [showAlertMsg, setShowAlertMsg] = useState(false)
@@ -35,11 +31,7 @@ const FooterLeagueFilter = () => {
         {t('main:league_name_matching_example_2')}
       </p>
       <div className="text-end pb-4 flex justify-between  whitespace-nowrap">
-        {filterType == 'Allow' && isAllowBetTypeEmpty ? (
-          <div className="text-red-color font-semibold ">{t('main:all_leagues_blocked')}</div>
-        ) : (
-          <div></div>
-        )}
+        <div></div>
 
         <NotificationSave
           title={t('layout:message')}

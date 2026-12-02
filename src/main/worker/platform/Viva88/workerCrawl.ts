@@ -9,7 +9,7 @@ import { SettingSchemaType } from '@db/schema/setting'
 import { HttpsProxyAgent } from 'https-proxy-agent'
 import WebSocket from 'ws'
 
-import { GAME_TYPES, MARKET_TYPES } from '@shared/common/constants'
+import { GAME_TYPES } from '@shared/common/constants'
 import { AccountType } from '@shared/common/types'
 import { OPTIONS_PROXY, STATUS_ACCOUNT, STATUS_LOGIN } from '@shared/main/constants'
 
@@ -20,11 +20,8 @@ import {
   logAndTriggerRelogin,
   updateAccountAndNotify
 } from '@/worker/lib/exitAccountWithLog'
-import {
-  getLeagueFilterBlockMessage,
-  watchLeagueFilterChange
-} from '@/worker/lib/filterRecordsByMarket'
 import { isProxyConfigValid } from '@/worker/lib/isProxyConfigValid'
+import { watchLeagueFilterChange } from '@/worker/lib/leagueFilterCycle'
 import { PLATFORM } from '@/worker/platform/platform.config'
 import { getBalanceViva88bet } from '@/worker/platform/Viva88/actions/getBalance'
 import { gameTypeMapViva88 } from '@/worker/platform/Viva88/common/constants'
@@ -88,15 +85,6 @@ const handleCrawlData = async (account: AccountType) => {
         fields: { status: STATUS_ACCOUNT.EXIT }
       })
       clearTable(PLATFORM.VIVA88BET)
-      continue
-    }
-
-    const leagueFilterBlockMessage = getLeagueFilterBlockMessage([MARKET_TYPES.BOOKING])
-    if (leagueFilterBlockMessage) {
-      await logAndNotify(port, checkAccount, leagueFilterBlockMessage)
-      clearTable(PLATFORM.VIVA88BET)
-      port.postMessage({ type: 'CrawlDone', platformName: PLATFORM.VIVA88BET })
-      await setTimeout(2000)
       continue
     }
 
@@ -220,11 +208,6 @@ async function initializeWebSocket(account: AccountType) {
     if (!dataAccount) {
       ws?.close()
       process.exit(0)
-    }
-
-    if (getLeagueFilterBlockMessage([MARKET_TYPES.BOOKING])) {
-      ws?.close()
-      return
     }
 
     if (data.startsWith('42')) {

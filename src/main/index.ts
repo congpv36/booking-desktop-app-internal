@@ -283,13 +283,7 @@ async function proceedToLoadingWindow(
       id: uuidv4(),
       filterType: 'Block',
       blockMajorLeague: 0,
-      allowMajorLeague: 0,
-      blockBetDefault: 0,
-      blockBetBooking: 0,
-      blockBet15Min: 0,
-      allowBetDefault: 0,
-      allowBetBooking: 0,
-      allowBet15Min: 0
+      allowMajorLeague: 0
     })
   }
 

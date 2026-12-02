@@ -85,8 +85,7 @@ export const MatchDataRow = memo(function MatchDataRow({
       </div>
 
       <div className="w-[780px] shrink-0 flex flex-col">
-        {markets.map(({ mi, market, match, firstHalf }) => {
-          const marketSuffix = market ? ` (${market})` : ''
+        {markets.map(({ mi, match, firstHalf }) => {
           return (
             <div
               key={mi}
@@ -100,7 +99,6 @@ export const MatchDataRow = memo(function MatchDataRow({
                   >
                     {home}
                   </div>
-                  <div className="mr-3 font-medium text-xs text-red-900">{marketSuffix}</div>
                 </div>
 
                 <div className="flex justify-between">
@@ -109,7 +107,6 @@ export const MatchDataRow = memo(function MatchDataRow({
                   >
                     {away}
                   </div>
-                  <div className="mr-3 font-medium text-xs text-red-900">{marketSuffix}</div>
                 </div>
               </div>
 

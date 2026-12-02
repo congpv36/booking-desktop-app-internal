@@ -103,3 +103,5 @@ database.sqlite-wal
 
 dev-app-update.yml
 
+tsconfig.node.tsbuildinfo
+

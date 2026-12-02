@@ -25,15 +25,14 @@ import { OPTIONS_PROXY, STATUS_ACCOUNT, STATUS_LOGIN } from '@shared/main/consta
 
 import { isAccountActive } from '@/worker/lib/checkAccount'
 import { logAndNotify, logAndTriggerRelogin } from '@/worker/lib/exitAccountWithLog'
+import { findStandardTeam } from '@/worker/lib/findStandardTeam'
+import { isProxyConfigValid } from '@/worker/lib/isProxyConfigValid'
 import {
-  filterRecordsByMarket,
-  getLeagueFilterBlockMessage,
+  getPlatformBlockMessage,
   isCrawlCycleCancelled,
   startCrawlCycle,
   watchLeagueFilterChange
-} from '@/worker/lib/filterRecordsByMarket'
-import { findStandardTeam } from '@/worker/lib/findStandardTeam'
-import { isProxyConfigValid } from '@/worker/lib/isProxyConfigValid'
+} from '@/worker/lib/leagueFilterCycle'
 import { systemLogToFile } from '@/worker/lib/systemLogToFile'
 import { toPositiveNumber } from '@/worker/lib/toPositiveNumber'
 import { PLATFORM } from '@/worker/platform/platform.config'
@@ -135,7 +134,7 @@ const fnCrawlData = async (account: AccountType) => {
     fields: { credit, cashBalance, outstanding, givenCredit, currency }
   })
 
-  const leagueFilterBlockMessage = getLeagueFilterBlockMessage([])
+  const leagueFilterBlockMessage = getPlatformBlockMessage(false)
   if (leagueFilterBlockMessage) {
     await logAndNotify(port, account, leagueFilterBlockMessage)
     clearTable(PLATFORM.SBOBET)
@@ -297,10 +296,8 @@ const checkGameType = () => {
   return true
 }
 
-const insertRecords = (records: any, Sbobet: Model, account: AccountType) => {
-  Sbobet.insertMany(
-    filterRecordsByMarket(records, (message) => logAndNotify(port, account, message))
-  )
+const insertRecords = (records: any, Sbobet: Model) => {
+  Sbobet.insertMany(records)
   records.length = 0
 }
 
@@ -696,12 +693,12 @@ const handleDataSbobetOdds = async ({
 
         records.push(dataSave)
         if (records.length >= BATCH_SIZE) {
-          insertRecords(records, Sbobet, account)
+          insertRecords(records, Sbobet)
         }
       }
 
       if (records.length > 0) {
-        insertRecords(records, Sbobet, account)
+        insertRecords(records, Sbobet)
       }
     }
 

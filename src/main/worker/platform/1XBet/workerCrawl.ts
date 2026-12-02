@@ -26,17 +26,17 @@ import {
   updateAccountAndNotify
 } from '@/worker/lib/exitAccountWithLog'
 import { fetchJsonWithTimeoutRetry } from '@/worker/lib/fetchWithTimeoutRetry'
-import {
-  getLeagueFilterBlockMessage,
-  isCrawlCycleCancelled,
-  startCrawlCycle,
-  watchLeagueFilterChange
-} from '@/worker/lib/filterRecordsByMarket'
 import { findActiveAccount } from '@/worker/lib/findActiveAccount'
 import { findStandardTeam } from '@/worker/lib/findStandardTeam'
 import { formatName } from '@/worker/lib/formatName'
 import { insertRecords } from '@/worker/lib/insertRecords'
 import { isProxyConfigValid } from '@/worker/lib/isProxyConfigValid'
+import {
+  getPlatformBlockMessage,
+  isCrawlCycleCancelled,
+  startCrawlCycle,
+  watchLeagueFilterChange
+} from '@/worker/lib/leagueFilterCycle'
 import { systemLogToFile } from '@/worker/lib/systemLogToFile'
 import { getBalance1XBet } from '@/worker/platform/1XBet/actions/getBalance'
 import {
@@ -190,7 +190,7 @@ const fnCrawlData = async (account: AccountType) => {
 
   if (!isAccountActive(account.id) || isCrawlCycleCancelled()) return
 
-  const leagueFilterBlockMessage = getLeagueFilterBlockMessage([])
+  const leagueFilterBlockMessage = getPlatformBlockMessage(false)
   if (leagueFilterBlockMessage) {
     await accountLogToFile(
       account.platformName,
@@ -422,9 +422,7 @@ const fnCrawlData = async (account: AccountType) => {
             HDP: convertHdpPoint(hdp_point)
           })
 
-          insertRecords(records, IXBet, (textLog) =>
-            updateAccountAndNotify(port, account.id, { textLog })
-          )
+          insertRecords(records, IXBet)
         })
       }
 

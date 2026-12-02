@@ -522,19 +522,7 @@ export type SettingLeagueFilterType = {
   filterType: string
   blockMajorLeague: number
   allowMajorLeague: number
-  blockBetDefault: number
-  blockBetBooking: number
-  blockBet15Min: number
-  allowBetDefault: number
-  allowBetBooking: number
-  allowBet15Min: number
 }
-
-export type BetTypeKey = 'isBetDefault' | 'isBetBooking' | 'isBet15Min'
-
-export type BetTypeConfig = Record<BetTypeKey, boolean>
-
-export type BetTypeConfigByFilter = { Block: BetTypeConfig; Allow: BetTypeConfig }
 
 export type DataCrawlType = {
   id: number
@@ -542,8 +530,6 @@ export type DataCrawlType = {
   gameType: string
 
   platform: string
-
-  market: string
 
   idLeague: number
   uuidLeague: string | null
@@ -751,7 +737,6 @@ export type ShowOddsHalfMarket = { hdp?: ShowOddsOddCell; ou?: ShowOddsOddCell }
 export type ShowOddsMatchMarket = { hdp: ShowOddsOddCell; ou: ShowOddsOddCell }
 
 export type ShowOddsMarketRow = {
-  market: string
   match: ShowOddsMatchMarket
   firstHalf?: ShowOddsHalfMarket
 }

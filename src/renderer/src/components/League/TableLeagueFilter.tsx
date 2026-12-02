@@ -38,7 +38,7 @@ const TableLeagueFilter = ({ selectedRows, handleRowClick }) => {
     setListLeagueTable(updatedList)
   }
   return (
-    <div className="grow bg-white h-[533px] rounded-b-lg">
+    <div className="grow bg-white h-[653px] rounded-b-lg">
       <div className="custom-scrollbar overflow-auto h-full">
         <table className="w-full border-collapse">
           <thead>

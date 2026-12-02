@@ -1,38 +1,6 @@
-import { createContext, Dispatch, SetStateAction, useEffect, useState } from 'react'
+import { createContext, useEffect, useState } from 'react'
 
-import {
-  BetTypeConfig,
-  BetTypeConfigByFilter,
-  SettingLeagueFilterType,
-  TableLeagueFilterType
-} from '@shared/common/types'
-
-export const EMPTY_BET_TYPE_CONFIG: BetTypeConfig = {
-  isBetDefault: false,
-  isBetBooking: false,
-  isBet15Min: false
-}
-
-export const DEFAULT_BET_TYPE_CONFIG: BetTypeConfigByFilter = {
-  Block: EMPTY_BET_TYPE_CONFIG,
-  Allow: EMPTY_BET_TYPE_CONFIG
-}
-
-const toBool = (value: number | null | undefined, fallback: boolean) =>
-  value === null || value === undefined ? fallback : Boolean(value)
-
-const parseBetTypeConfig = (data: SettingLeagueFilterType): BetTypeConfigByFilter => ({
-  Block: {
-    isBetDefault: toBool(data.blockBetDefault, false),
-    isBetBooking: toBool(data.blockBetBooking, false),
-    isBet15Min: toBool(data.blockBet15Min, false)
-  },
-  Allow: {
-    isBetDefault: toBool(data.allowBetDefault, false),
-    isBetBooking: toBool(data.allowBetBooking, false),
-    isBet15Min: toBool(data.allowBet15Min, false)
-  }
-})
+import { SettingLeagueFilterType, TableLeagueFilterType } from '@shared/common/types'
 
 interface SchedulerContextType {
   editLeagueFilter: {
@@ -53,10 +21,6 @@ interface SchedulerContextType {
     allowMajorLeague: number
     setAllowMajorLeague: (value: number) => void
   }
-  betType: {
-    betTypeConfig: BetTypeConfigByFilter
-    setBetTypeConfig: Dispatch<SetStateAction<BetTypeConfigByFilter>>
-  }
 }
 export const LeagueFilterContext = createContext<SchedulerContextType | undefined>(undefined)
 
@@ -74,7 +38,6 @@ export const LeagueFilterProvider = ({ children }) => {
 
   const [blockMajorLeague, setBlockMajorLeague] = useState(0)
   const [allowMajorLeague, setAllowMajorLeague] = useState(0)
-  const [betTypeConfig, setBetTypeConfig] = useState<BetTypeConfigByFilter>(DEFAULT_BET_TYPE_CONFIG)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -95,7 +58,6 @@ export const LeagueFilterProvider = ({ children }) => {
         setFilterType(dataFilter.filterType)
         setBlockMajorLeague(dataFilter.blockMajorLeague)
         setAllowMajorLeague(dataFilter.allowMajorLeague)
-        setBetTypeConfig(parseBetTypeConfig(dataFilter))
         setLeagues(dataLeague)
         setListBlockLeagueTable(dataBlockLeague)
         setListAllowLeagueTable(dataAllowLeague)
@@ -132,8 +94,7 @@ export const LeagueFilterProvider = ({ children }) => {
       setBlockMajorLeague: (value) => setBlockMajorLeague(value),
       allowMajorLeague,
       setAllowMajorLeague: (value) => setAllowMajorLeague(value)
-    },
-    betType: { betTypeConfig, setBetTypeConfig }
+    }
   }
 
   return (

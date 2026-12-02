@@ -21,8 +21,6 @@ const ListLeague_Add = () => {
   const itemRefs = useRef<Record<number, HTMLParagraphElement | null>>({})
 
   const allLeagues = context?.listLeague.leagues ?? []
-  const filterKey = context?.filterType.filterType === 'Block' ? 'Block' : 'Allow'
-  const isAllLeagueChecked = Boolean(context?.betType.betTypeConfig[filterKey]?.isBetDefault)
 
   const leagues = useMemo(() => {
     const keyword = searchText.trim().toLowerCase()
@@ -57,7 +55,7 @@ const ListLeague_Add = () => {
   }
 
   const handleAddClick = () => {
-    if (!context || isAllLeagueChecked) return
+    if (!context) return
     const { filterType } = context.filterType
     const {
       listBlockLeagueTable,
@@ -195,7 +193,6 @@ const ListLeague_Add = () => {
       <div className="mt-2">
         <Button
           onClick={handleAddClick}
-          disabled={isAllLeagueChecked}
           className="w-full p-2 px-4  text-white font-medium rounded transition-colors duration-200 flex items-center justify-center gap-2"
         >
           <span className="text-lg">+</span>

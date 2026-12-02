@@ -37,7 +37,6 @@ import { v4 as uuidv4 } from 'uuid'
 import { LanguageType } from '@shared/common/constants'
 import {
   AccountType,
-  BetTypeConfigByFilter,
   DataCrawlType,
   LeaguePointRandomizerType,
   NameLeagueType,
@@ -900,15 +899,13 @@ export async function createMainWindow(account: {
         blockMajorLeague,
         allowMajorLeague,
         listAllowLeagueTable,
-        listBlockLeagueTable,
-        betTypeConfig
+        listBlockLeagueTable
       }: {
         filterType: string
         blockMajorLeague: number
         allowMajorLeague: number
         listAllowLeagueTable: { id: number | string; league: string }[]
         listBlockLeagueTable: { id: number | string; league: string }[]
-        betTypeConfig: BetTypeConfigByFilter
       }
     ) => {
       SettingLeagueFilter.update(
@@ -916,13 +913,7 @@ export async function createMainWindow(account: {
         {
           filterType,
           blockMajorLeague,
-          allowMajorLeague,
-          blockBetDefault: betTypeConfig.Block.isBetDefault ? 1 : 0,
-          blockBetBooking: betTypeConfig.Block.isBetBooking ? 1 : 0,
-          blockBet15Min: betTypeConfig.Block.isBet15Min ? 1 : 0,
-          allowBetDefault: betTypeConfig.Allow.isBetDefault ? 1 : 0,
-          allowBetBooking: betTypeConfig.Allow.isBetBooking ? 1 : 0,
-          allowBet15Min: betTypeConfig.Allow.isBet15Min ? 1 : 0
+          allowMajorLeague
         }
       )
       const newBlockLeagues = listBlockLeagueTable.map(({ league }) => ({ id: uuidv4(), league }))

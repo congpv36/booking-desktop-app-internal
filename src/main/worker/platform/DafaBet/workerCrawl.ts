@@ -16,17 +16,17 @@ import { accountLogToFile } from '@/worker/lib/accountLogToFile'
 import { isAccountActive } from '@/worker/lib/checkAccount'
 import { convertHdpPoint } from '@/worker/lib/convertHdpPoint'
 import { logAndNotify, logAndTriggerRelogin, logCrawlError } from '@/worker/lib/exitAccountWithLog'
-import {
-  getLeagueFilterBlockMessage,
-  isCrawlCycleCancelled,
-  startCrawlCycle,
-  watchLeagueFilterChange
-} from '@/worker/lib/filterRecordsByMarket'
 import { findActiveAccount } from '@/worker/lib/findActiveAccount'
 import { findStandardTeam } from '@/worker/lib/findStandardTeam'
 import { formatName } from '@/worker/lib/formatName'
 import { insertRecords } from '@/worker/lib/insertRecords'
 import { isProxyConfigValid } from '@/worker/lib/isProxyConfigValid'
+import {
+  getPlatformBlockMessage,
+  isCrawlCycleCancelled,
+  startCrawlCycle,
+  watchLeagueFilterChange
+} from '@/worker/lib/leagueFilterCycle'
 import { systemLogToFile } from '@/worker/lib/systemLogToFile'
 import { getBalanceDafaBet } from '@/worker/platform/DafaBet/actions/getBalance'
 import {
@@ -237,7 +237,7 @@ const fnCrawlData = async (account: AccountType) => {
   )
   if (!balanceUpdated) return
 
-  const leagueFilterBlockMessage = getLeagueFilterBlockMessage([])
+  const leagueFilterBlockMessage = getPlatformBlockMessage(false)
   if (leagueFilterBlockMessage) {
     await accountLogToFile(
       account.platformName,
@@ -405,9 +405,7 @@ const handleData = async ({
 
   clearTable(PLATFORM.DAFABET)
   if (recordsCount) {
-    insertRecords(records, createModel(PLATFORM.DAFABET, dataCrawlByPlatformSchema), (message) =>
-      notifyProgress(account, message)
-    )
+    insertRecords(records, createModel(PLATFORM.DAFABET, dataCrawlByPlatformSchema))
   }
   notifyCrawlDone()
 

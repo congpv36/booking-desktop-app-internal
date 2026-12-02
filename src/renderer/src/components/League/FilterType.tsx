@@ -3,8 +3,6 @@ import { useTranslation } from 'react-i18next'
 
 import { LeagueFilterContext } from '@renderer/context/LeagueFilterContext'
 
-import BetTypeSelector from './BetTypeSelector'
-
 const FilterType = () => {
   const context = useContext(LeagueFilterContext)
   const { t } = useTranslation(['main', 'layout'])
@@ -93,7 +91,6 @@ const FilterType = () => {
           </div>
         )}
       </div>
-      <BetTypeSelector filterType={filterType} />
     </div>
   )
 }

@@ -52,7 +52,7 @@ function getPlatformModel(platformName: string) {
 }
 
 const getMatchKey = (data: DataCrawlType) =>
-  `${data.league}\u0001${data.home}\u0001${data.away}\u0001${data.market}\u0001${data.typeOdd}\u0001${data.hdp_point}\u0001${data.number}`
+  `${data.league}\u0001${data.home}\u0001${data.away}\u0001${data.typeOdd}\u0001${data.hdp_point}\u0001${data.number}`
 
 const isMapped = (data: DataCrawlType) => Boolean(data.league && data.home && data.away)
 
@@ -74,7 +74,7 @@ const getFallbackKey = (data: DataCrawlType) => {
   if (!nameHome || !nameAway || !date) return null
 
   if (nameHome.startsWith('unknown') || nameAway.startsWith('unknown')) return null
-  return `${nameHome}\u0001${nameAway}\u0001${date}\u0001${data.market}\u0001${data.typeOdd}\u0001${data.hdp_point}\u0001${data.number}`
+  return `${nameHome}\u0001${nameAway}\u0001${date}\u0001${data.typeOdd}\u0001${data.hdp_point}\u0001${data.number}`
 }
 
 const fillStandardNames = (data: DataCrawlType, other: DataCrawlType): DataCrawlType => {

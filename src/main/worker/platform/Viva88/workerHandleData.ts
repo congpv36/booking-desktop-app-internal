@@ -14,11 +14,10 @@ import { EventViva88Type } from '@db/schema/eventViva88'
 import { LeagueViva88Type } from '@db/schema/leagueViva88'
 import { SettingSchemaType } from '@db/schema/setting'
 
-import { CONVERT_HDP, GAME_TYPES, MARKET_TYPES } from '@shared/common/constants'
+import { CONVERT_HDP, GAME_TYPES } from '@shared/common/constants'
 import { SPREAD, TOTAL } from '@shared/common/constants'
 import { DataCrawlType, NameLeagueType } from '@shared/common/types'
 
-import { filterRecordsByMarket } from '@/worker/lib/filterRecordsByMarket'
 import { findStandardTeam } from '@/worker/lib/findStandardTeam'
 import { toPositiveNumber } from '@/worker/lib/toPositiveNumber'
 import { PLATFORM } from '@/worker/platform/platform.config'
@@ -340,9 +339,6 @@ async function handleData(data: any) {
               })
 
               const dataSave = {
-                market: BOOKING_LEAGUE_REGEX.test(findLeague?.nameLeague ?? '')
-                  ? MARKET_TYPES.BOOKING
-                  : undefined,
                 gameType,
                 date,
                 time,
@@ -412,7 +408,7 @@ async function handleData(data: any) {
                 (key) => dataSave[key] !== undefined && dataSave[key] !== null
               )
 
-              if (isComplete) {
+              if (isComplete && BOOKING_LEAGUE_REGEX.test(findLeague?.nameLeague ?? '')) {
                 records.push(dataSave)
                 if (records.length >= BATCH_SIZE) {
                   insertRecords(records, Viva88Bet)
@@ -490,7 +486,7 @@ function getElapsedTime(kickoffTimestamp, liveperiod, gameType) {
 }
 
 function insertRecords(records: any, Viva88Bet: Model) {
-  Viva88Bet.insertMany(filterRecordsByMarket(records))
+  Viva88Bet.insertMany(records)
   records.length = 0
 }
 

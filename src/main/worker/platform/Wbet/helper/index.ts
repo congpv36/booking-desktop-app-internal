@@ -2,14 +2,14 @@ import zlib from 'zlib'
 
 import fetch from 'node-fetch'
 
-import { GAME_TYPES, MARKET_TYPES } from '@shared/common/constants'
+import { GAME_TYPES } from '@shared/common/constants'
 import { AccountType } from '@shared/common/types'
 import { TYPE_ODD, TYPE_ODD_DETAIL } from '@shared/main/constants'
 
 import { checkGameType } from '@/worker/lib/checkGameType'
 import { logAndNotify } from '@/worker/lib/exitAccountWithLog'
-import { filterRecordsByMarket, isCrawlCycleCancelled } from '@/worker/lib/filterRecordsByMarket'
 import { findStandardTeam } from '@/worker/lib/findStandardTeam'
+import { isCrawlCycleCancelled } from '@/worker/lib/leagueFilterCycle'
 import { PLATFORM } from '@/worker/platform/platform.config'
 import {
   ARGUMENTS_UX_MARKET,
@@ -127,7 +127,6 @@ function resolveNames(nameLeague: string, nameHome: string, nameAway: string) {
   })
 
   return {
-    market: MARKET_TYPES.BOOKING,
     league: standardHomeName?.league || baseLeagueName,
     home: standardHomeName?.team || baseHomeName,
     away: standardAwayName?.team || baseAwayName
@@ -222,10 +221,7 @@ export async function handleDataOdds_HDP(
         hour12: false
       })
 
-      if (!filterRecordsByMarket([{ market: resolved.market }]).length) continue
-
       WBet.create({
-        market: resolved.market,
         gameType,
         date,
         time,
@@ -334,10 +330,7 @@ export async function handleDataOdds_OU(
         hour12: false
       })
 
-      if (!filterRecordsByMarket([{ market: resolved.market }]).length) continue
-
       WBet.create({
-        market: resolved.market,
         gameType,
         date,
         time,

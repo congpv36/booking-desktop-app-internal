@@ -13,16 +13,16 @@ import { STATUS_ACCOUNT, STATUS_LOGIN } from '@shared/main/constants'
 import { accountLogToFile } from '@/worker/lib/accountLogToFile'
 import { isAccountActive } from '@/worker/lib/checkAccount'
 import { logAndNotify } from '@/worker/lib/exitAccountWithLog'
-import {
-  getLeagueFilterBlockMessage,
-  isCrawlCycleCancelled,
-  startCrawlCycle,
-  watchLeagueFilterChange
-} from '@/worker/lib/filterRecordsByMarket'
 import { findActiveAccount } from '@/worker/lib/findActiveAccount'
 import { findStandardTeam } from '@/worker/lib/findStandardTeam'
 import { formatName } from '@/worker/lib/formatName'
 import { insertRecords } from '@/worker/lib/insertRecords'
+import {
+  getPlatformBlockMessage,
+  isCrawlCycleCancelled,
+  startCrawlCycle,
+  watchLeagueFilterChange
+} from '@/worker/lib/leagueFilterCycle'
 import { systemLogToFile } from '@/worker/lib/systemLogToFile'
 import {
   getMatchDetailFishBet88,
@@ -149,7 +149,7 @@ const fnCrawlData = async (account: AccountType) => {
 
   if (!(await keepAlive(account, true))) return
 
-  const leagueFilterBlockMessage = getLeagueFilterBlockMessage([])
+  const leagueFilterBlockMessage = getPlatformBlockMessage(false)
   if (leagueFilterBlockMessage) {
     await finishWithMessage(account, leagueFilterBlockMessage)
     return
@@ -333,9 +333,7 @@ const handleData = async (
 
   clearTable(PLATFORM.FISHBET88)
   if (recordsCount) {
-    insertRecords(records, createModel(PLATFORM.FISHBET88, dataCrawlByPlatformSchema), (message) =>
-      notifyProgress(account, message)
-    )
+    insertRecords(records, createModel(PLATFORM.FISHBET88, dataCrawlByPlatformSchema))
   }
   notifyCrawlDone()
 

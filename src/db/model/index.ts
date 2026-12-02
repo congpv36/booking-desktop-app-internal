@@ -41,10 +41,20 @@ type QueryCondition = Record<string, string | number | boolean>
 
 class Model {
   private tableName: string
+  private columns: Set<string>
 
   constructor(tableName: string, schema: string) {
     this.tableName = tableName
     db.prepare(`CREATE TABLE IF NOT EXISTS ${this.tableName} (${schema})`).run()
+    this.columns = new Set(
+      (db.prepare(`PRAGMA table_info(${this.tableName})`).all() as { name: string }[]).map(
+        (column) => column.name
+      )
+    )
+  }
+
+  private pickColumns(data: RecordData): RecordData {
+    return Object.fromEntries(Object.entries(data).filter(([key]) => this.columns.has(key)))
   }
 
   count(): number {
@@ -90,8 +100,9 @@ class Model {
   }
 
   create(data: RecordData) {
-    const keys = Object.keys(data).join(', ')
-    const values = Object.values(data)
+    const picked = this.pickColumns(data)
+    const keys = Object.keys(picked).join(', ')
+    const values = Object.values(picked)
     const placeholders = values.map(() => '?').join(', ')
 
     const stmt = db.prepare(`
@@ -179,11 +190,13 @@ class Model {
   insertMany(records: RecordData[]): void {
     if (!records.length) return
 
-    const firstRecord = records[0]
-    const keys = Object.keys(firstRecord).join(', ')
-    const placeholder = '(?' + ',?'.repeat(Object.keys(firstRecord).length - 1) + ')'
+    const columns = Object.keys(this.pickColumns(records[0]))
+    if (!columns.length) return
+
+    const keys = columns.join(', ')
+    const placeholder = '(?' + ',?'.repeat(columns.length - 1) + ')'
     const allPlaceholders = new Array(records.length).fill(placeholder).join(', ')
-    const values = records.flatMap((record) => Object.values(record))
+    const values = records.flatMap((record) => columns.map((column) => record[column] ?? null))
 
     db.transaction(() => {
       db.prepare(`INSERT INTO ${this.tableName} (${keys}) VALUES ${allPlaceholders}`).run(...values)

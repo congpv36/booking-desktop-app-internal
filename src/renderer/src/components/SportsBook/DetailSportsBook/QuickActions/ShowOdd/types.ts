@@ -12,7 +12,6 @@ export type { HalfMarket, LeagueEntry, MarketRow, MatchMarket, MatchMeta, OddCel
 export type FlatLeagueRow = { type: 'league'; key: string; league: string }
 export type MatchLine = {
   mi: number
-  market: string
   match: MatchMarket
   firstHalf?: HalfMarket
 }
