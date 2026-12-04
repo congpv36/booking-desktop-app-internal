@@ -11,10 +11,9 @@ import {
 } from '@/worker/platform/SingBet/common/constants'
 import {
   buildPlatformUrl_SingBet,
-  convertXmlStringToJson,
   getProxyAgent_SingBet,
   getSslErrorMessage_SingBet,
-  normalizeEvents
+  parseGameListResponse
 } from '@/worker/platform/SingBet/helper'
 
 export const getDataSingBet = async (account: AccountType, gameType: string) => {
@@ -63,17 +62,20 @@ export const getDataSingBet = async (account: AccountType, gameType: string) => 
       body: body.toString()
     })
 
-    const xmlText = await res.text()
-    const dataJson = convertXmlStringToJson(xmlText)
+    const text = await res.text()
+    const data = parseGameListResponse(text)
 
-    const data = dataJson?.ec
-
-    if (!data || data?.length == 0) {
-      await accountLogToFile(account.platformName, account.loginID, `${label}: No data.`, 'Program')
+    if (!data.length) {
+      await accountLogToFile(
+        account.platformName,
+        account.loginID,
+        `${label}: No data. ${text.slice(0, 200)}`,
+        'Program'
+      )
 
       return { code: 1, message: `${label}: No data.`, data: [] }
     }
-    return { code: 0, message: `Data received. Processing started...`, data: normalizeEvents(data) }
+    return { code: 0, message: `Data received. Processing started...`, data }
   } catch (error: any) {
     console.error('Error getData SingBet:', error)
     await accountLogToFile(

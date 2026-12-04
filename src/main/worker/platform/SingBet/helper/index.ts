@@ -11,7 +11,7 @@ import { isProxyConfigValid } from '@/worker/lib/isProxyConfigValid'
 
 const FINAL_URL = 'https://m407.mos077.com/'
 
-export const SINGBET_VER = '7f61a85292d7ce95165d15c0bf1cd21f_1792043030050'
+export const SINGBET_VER = '9b98ad9305577d9a951bfb9cee180a2c_1796278904318'
 
 export const SINGBET_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36'
@@ -122,6 +122,38 @@ export function pushRecord({ records, base, game, gid, ratioKey, rh, rc, rs, num
 export const normalizeEvents = (events: any): any[] => {
   if (Array.isArray(events)) return events
   if (events && typeof events === 'object') return [events]
+  return []
+}
+
+const flattenGamePlays = (game: any) => {
+  const { PLAYS, ...rest } = game || {}
+  if (!PLAYS || typeof PLAYS !== 'object') return rest
+
+  const odds = Object.values(PLAYS).reduce<Record<string, any>>((acc, play) => {
+    if (play && typeof play === 'object') Object.assign(acc, play)
+    return acc
+  }, {})
+
+  return { ...odds, ...rest }
+}
+
+export const parseGameListResponse = (text: string): any[] => {
+  const raw = (text || '').trim()
+
+  if (raw.startsWith('{')) {
+    const json = JSON.parse(raw)
+    const games = json?.response
+    if (!games || typeof games !== 'object') return []
+
+    return Object.values(games)
+      .filter((game) => game && typeof game === 'object')
+      .map((game) => ({ game: flattenGamePlays(game) }))
+  }
+
+  if (raw.startsWith('<')) {
+    return normalizeEvents(convertXmlStringToJson(raw)?.ec)
+  }
+
   return []
 }
 
