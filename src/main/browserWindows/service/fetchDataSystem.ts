@@ -52,16 +52,6 @@ export const fetchDataSystem = async (
       clearTable('PlatformUrl')
       clearTable('Platform')
 
-      rows.push({
-        id: '197f36e1-71d1-4a7b-9c2c-1fd90269287f',
-        platformName: 'Pinnacle',
-        url: 'https://www.pinnacle.com/',
-        urls: ['https://www.pinnacle.com/'],
-        createdAt: '2025-08-29T07:54:01.680Z',
-        updatedAt: '2026-02-09T03:56:05.130Z',
-        deletedAt: null
-      })
-
       const allowedPlatforms = rows.filter(
         (platform: { id: string; platformName: string; url: string; urls: string[] }) =>
           isAllowedPlatform(platform.platformName)
