@@ -10,6 +10,7 @@ import { QueueHandler } from '@shared/main/types'
 
 import { handleCrawlDone } from './lib/handleCrawlDone'
 import { handleMoveAccountToEnd } from './lib/handleMoveAccountToEnd'
+import { openSiteInBrowser } from './lib/openSiteInBrowser'
 import createWorkerCrawlViva88 from './platform/Viva88/workerCrawl?nodeWorker'
 import createWorkerCrawlViva88_AccountOrder2 from './platform/Viva88/workerCrawl_AccountOrder2?nodeWorker'
 import createWorkerHandleDataViva88 from './platform/Viva88/workerHandleData?nodeWorker'
@@ -160,6 +161,17 @@ function attachLoginWorkerEvents(
       case 'RateLimitCleared':
         rateLimitWaitingLoginWorkers.delete(account.id)
         mainWindow.webContents.send('Ps3838RateLimitCleared', { accountId: data.accountId })
+        break
+
+      case 'RequireSiteBrowser':
+        openSiteInBrowser(data)
+          .then((result) => worker.postMessage({ type: 'SubmitSiteBrowser', result }))
+          .catch((error) =>
+            worker.postMessage({
+              type: 'SubmitSiteBrowser',
+              error: error instanceof Error ? error.message : String(error)
+            })
+          )
         break
     }
   })
